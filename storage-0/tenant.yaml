@@ -24,7 +24,7 @@ spec:
           matchLabels:
             type: boom
         storageClassName: local-storage
-  image: rustfs/rustfs:1.0.4
+  image: rustfs/rustfs:1.0.7
   mountPath: /data
   credsSecret:
     name: rustfs-tenant-creds
