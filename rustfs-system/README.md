@@ -5,7 +5,6 @@ helm repo update rustfs-operator
 helm upgrade --install rustfs-operator rustfs-operator/rustfs-operator \
   --namespace rustfs-system \
   --create-namespace \
-  --version 0.0.8 \
   -f values.yaml
 ```
 

@@ -1,0 +1,33 @@
+apiVersion: rustfs.com/v1alpha1
+kind: Tenant
+metadata:
+  name: tenant-1
+  namespace: storage-1
+spec:
+  env:
+  - name: RUSTFS_OBJECT_LOCK_ACQUIRE_TIMEOUT
+    value: "20"
+  - name: RUSTFS_HEAL_MRF_ENABLE
+    value: "false"
+  pools:
+  - name: pool-0
+    servers: 2
+    persistence:
+      volumesPerServer: 2
+      volumeClaimTemplate:
+        accessModes:
+        - ReadWriteOnce
+        resources:
+          requests:
+            storage: 512Gi
+        selector:
+          matchLabels:
+            type: boom
+        storageClassName: local-storage
+  image: rustfs/rustfs:1.0.4
+  mountPath: /data
+  credsSecret:
+    name: rustfs-tenant-creds
+  rpcSecret:
+    name: rustfs-tenant-creds
+    key: rpc-secret

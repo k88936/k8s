@@ -1,0 +1,12 @@
+[rustfs]
+name= "rustfs-data"
+namespace = "rustfs"
+labels = { type = "boom" }
+capacity = "512Gi"
+path = [
+"k88936-r430:/mnt/boom0/",
+"k88936-r430:/mnt/boom1/",
+"k88936-r430:/mnt/boom2/",
+"k88936-r430:/mnt/boom3/",
+]
+output = "pvs/"

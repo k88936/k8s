@@ -1,0 +1,96 @@
+---
+apiVersion: cert-manager.io/v1
+kind: Certificate
+metadata:
+  name: storage1-k88936-top
+  namespace: storage-1
+spec:
+  secretName: storage1-tls
+  dnsNames:
+  - storage1.k88936.top
+  issuerRef:
+    kind: ClusterIssuer
+    name: letsencrypt
+---
+apiVersion: traefik.io/v1alpha1
+kind: ServersTransport
+metadata:
+  name: storage1-timeouts
+  namespace: storage-1
+spec:
+  forwardingTimeouts:
+    dialTimeout: 30s
+    responseHeaderTimeout: 0
+    idleConnTimeout: 120s
+---
+apiVersion: traefik.io/v1alpha1
+kind: Middleware
+metadata:
+  name: storage1-https-redirect
+  namespace: storage-1
+spec:
+  redirectScheme:
+    scheme: https
+    permanent: true
+---
+apiVersion: traefik.io/v1alpha1
+kind: Middleware
+metadata:
+  name: storage1-headers
+  namespace: storage-1
+spec:
+  headers:
+    customRequestHeaders:
+      X-Forwarded-Proto: https
+    accessControlAllowOriginList:
+    - "*"
+    accessControlAllowMethods:
+    - GET
+    - PUT
+    - POST
+    - DELETE
+    - HEAD
+    - OPTIONS
+    accessControlAllowHeaders:
+    - "*"
+    accessControlExposeHeaders:
+    - ETag
+---
+apiVersion: traefik.io/v1alpha1
+kind: IngressRoute
+metadata:
+  name: storage1-api-http
+  namespace: storage-1
+spec:
+  entryPoints:
+  - web
+  routes:
+  - kind: Rule
+    match: Host(`storage1.k88936.top`)
+    middlewares:
+    - name: storage1-https-redirect
+    services:
+    - name: tenant-1-io
+      port: 9000
+---
+apiVersion: traefik.io/v1alpha1
+kind: IngressRoute
+metadata:
+  name: storage1-api
+  namespace: storage-1
+spec:
+  entryPoints:
+  - websecure
+  routes:
+  - kind: Rule
+    match: Host(`storage1.k88936.top`)
+    middlewares:
+    - name: storage1-headers
+    services:
+    - name: tenant-1-io
+      port: 9000
+      passHostHeader: true
+      scheme: http
+      serversTransport: storage1-timeouts
+  tls:
+    secretName: storage1-tls
