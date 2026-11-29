@@ -18,6 +18,13 @@ kubectl create secret generic rustfs-tenant-creds \
   --dry-run=client -o yaml | kubectl apply -f -
 ```
 
+echo
+```
+kubectl -n storage-1 get secret rustfs-tenant-creds \
+     -o go-template='{{ range $k,$v := .data }}{{ $k }}={{ $v |
+ base64decode }}{{ "\n" }}{{ end }}'
+```
+
 ## Access
 
 - S3 API: `https://storage1.k88936.top` (`tenant-1-io:9000`)
